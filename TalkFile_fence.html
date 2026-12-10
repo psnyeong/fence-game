@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>울타리 치기</title>
+<meta name="claude:search" content="울타리 치기는 점과 점 사이에 울타리를 이어 하나의 닫힌 고리를 만드는 논리 퍼즐 게임입니다. 칸 안의 숫자는 그 칸을 둘러싼 울타리 개수이며, 손가락으로 변을 누르거나 끌어서 울타리를 칩니다. 초원 위 모래빛 땅에 나무 말뚝과 가로대로 그려지며, 100개 스테이지와 무한 자유 플레이가 있습니다. 슬리더링크(Slitherlink) 계열 퍼즐입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful everyday puzzle game
+   IDEA a fenced pasture plot: wooden posts at every dot, rails strung between them
+   PICTURE the board itself, a sandy plot on a meadow; grass grows inside the finished fence
+   COLOUR meadow green ground, sandy plot, walnut rails, sunflower accent
+   TYPE Jua display + Noto Sans KR text
+   LAYOUT one screen: title bar with stage and timer, board filling the middle, four big buttons below */
+:root{color-scheme:light dark;
+--bg:light-dark(#2f7a33,#0e2414);--ink:light-dark(#ffffff,#eef3e6);--soft:light-dark(#d9efcf,#9fbf98);
+--plot:light-dark(#efe2bd,#2a2b1f);--plot2:light-dark(#e2d1a3,#23241a);--num:light-dark(#3b2a15,#f3e6c6);
+--rail:light-dark(#7a4a20,#d39a58);--rail2:light-dark(#c48a4f,#f0c48c);--post:light-dark(#4f3115,#f0d3a0);
+--xm:light-dark(#a98d5a,#7d7457);--grass:light-dark(#86c95f,#3f7a34);--err:light-dark(#d2321f,#ff6a55);
+--btn:light-dark(#1d5a22,#1d3f22);--acc:#ffd23f;--accInk:#2b2205;--card:light-dark(#ffffff,#18301c);--cardInk:light-dark(#1d2a17,#eef3e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left));max-width:760px;width:100%;margin:0 auto}
+h1{font:32px/1.05 Jua,sans-serif;margin:0;letter-spacing:-.02em}
+.sub{color:var(--soft);font-size:14px;margin-top:4px}
+.time{font:30px/1 Jua,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stage{flex:1;position:relative;display:grid;place-items:center;padding:6px 10px}
+#board{width:100%;height:100%;max-width:760px;touch-action:none;display:block}
+.plot{fill:var(--plot)}
+.cf{fill:var(--grass);opacity:0;transition:opacity .35s}
+.cf.in{opacity:1}
+.cl{font:.56px Jua,sans-serif;fill:var(--num);text-anchor:middle;dominant-baseline:central;transition:opacity .2s}
+.cl.ok{opacity:.32}.cl.bad{fill:var(--err)}
+.e line,.e path{display:none;stroke-linecap:round}
+.e.on line{display:inline}.e.x path{display:inline}
+.r1{stroke:var(--rail);stroke-width:.15}.r2{stroke:var(--rail2);stroke-width:.045}
+.xm{stroke:var(--xm);stroke-width:.05;fill:none}
+.po{fill:var(--post)}.po.bad{fill:var(--err)}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:760px;width:100%;margin:0 auto}
+.bar button{min-height:52px;border-radius:14px;background:var(--btn);font-weight:700;font-size:15px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.25)}
+.bar button:active{transform:translateY(1px)}
+.bar button.pri{background:var(--acc);color:var(--accInk)}
+.bar button:disabled{opacity:.4;cursor:default}
+.pop{position:absolute;inset:0;display:none;place-items:center;padding:16px;background:rgb(10 30 12/.35)}
+.pop.show{display:grid}
+.card{background:var(--card);color:var(--cardInk);border-radius:20px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:0 10px 30px rgb(0 0 0/.3)}
+.card h2{font:34px/1.05 Jua,sans-serif;margin:0 0 8px}
+.card p{margin:0 0 16px;font-size:16px}
+.card .row{display:flex;gap:8px}
+.card .row button{flex:1;min-height:48px;border-radius:12px;background:var(--btn);color:#fff;font-weight:700}
+.card .row button.pri{background:var(--acc);color:var(--accInk)}
+.spin{width:36px;height:36px;margin:4px auto 12px;border-radius:50%;border:4px solid var(--grass);border-top-color:transparent;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.cf{transition:none}}
+.sheet{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+.sheet.open{display:flex}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 8px;max-width:760px;width:100%;margin:0 auto}
+.close{min-width:44px;min-height:44px;border-radius:12px;background:var(--btn);font-size:22px;line-height:1}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 16px 10px;max-width:760px;width:100%;margin:0 auto}
+.tabs button{min-height:44px;border-radius:12px;background:var(--btn);font-weight:700}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--accInk)}
+.sbody{flex:1;overflow-y:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom));max-width:760px;width:100%;margin:0 auto}
+.ch{font:19px/1.2 Jua,sans-serif;margin:16px 0 8px;color:var(--ink)}
+.ch span{color:var(--soft);font:14px "Noto Sans KR",sans-serif;margin-left:6px}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lv button{min-height:56px;border-radius:12px;background:var(--plot);color:var(--num);font:20px/1 Jua,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.lv button small{font:12px "Noto Sans KR",sans-serif;opacity:.8}
+.lv button.done{background:var(--grass);color:#16310f}
+.lv button.cur{outline:3px solid var(--acc);outline-offset:-3px}
+.lv button:disabled{background:rgb(0 0 0/.18);color:var(--soft);cursor:default}
+.opt{margin:18px 0 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;background:var(--btn);font-weight:700}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.go{margin-top:24px;width:100%;min-height:54px;border-radius:14px;background:var(--acc);color:var(--accInk);font:22px Jua,sans-serif}
+.how p{margin:0 0 12px;max-width:62ch}
+.how b{font-weight:700}
+.note{color:var(--soft);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>울타리 치기</h1><div class="sub" id="sub">퍼즐 준비 중</div></div>
+  <div class="time" id="time">0:00</div>
+</header>
+<main class="stage">
+  <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="퍼즐 판"></svg>
+  <div class="pop" id="busy"><div class="card"><div class="spin"></div><p>새 퍼즐을 만드는 중입니다</p></div></div>
+  <div class="pop" id="win"><div class="card"><h2>울타리 완성!</h2><p id="winTxt"></p><div class="row"><button id="winMenu">메뉴</button><button class="pri" id="winNext">다음 단계</button></div></div></div>
+</main>
+<nav class="bar">
+  <button id="bUndo">되돌리기</button>
+  <button id="bReset">처음부터</button>
+  <button id="bMenu">메뉴</button>
+  <button class="pri" id="bNext">다음 단계</button>
+</nav>
+<section class="sheet" id="sheet" aria-label="메뉴">
+  <div class="shead"><h1>메뉴</h1><button class="close" id="sClose" aria-label="닫기">✕</button></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="stage" aria-selected="true">스테이지</button>
+    <button role="tab" data-t="free" aria-selected="false">자유 플레이</button>
+    <button role="tab" data-t="how" aria-selected="false">하는 방법</button>
+  </div>
+  <div class="sbody" id="sbody"></div>
+</section>
+
+<script id="gen">
+function rngOf(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function geom(R,C){
+  const NH=(R+1)*C,NE=NH+R*(C+1),NV=(R+1)*(C+1),eV=new Int32Array(NE*2),eC=[],cE=[],vE=[];
+  const vid=(r,c)=>r*(C+1)+c,cid=(r,c)=>(r<0||r>=R||c<0||c>=C)?-1:r*C+c;
+  for(let r=0;r<=R;r++)for(let c=0;c<C;c++){const e=r*C+c;eV[2*e]=vid(r,c);eV[2*e+1]=vid(r,c+1);eC[e]=[cid(r-1,c),cid(r,c)].filter(x=>x>=0)}
+  for(let r=0;r<R;r++)for(let c=0;c<=C;c++){const e=NH+r*(C+1)+c;eV[2*e]=vid(r,c);eV[2*e+1]=vid(r+1,c);eC[e]=[cid(r,c-1),cid(r,c)].filter(x=>x>=0)}
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)cE[r*C+c]=[r*C+c,(r+1)*C+c,NH+r*(C+1)+c,NH+r*(C+1)+c+1];
+  for(let v=0;v<NV;v++)vE[v]=[];
+  for(let e=0;e<NE;e++){vE[eV[2*e]].push(e);vE[eV[2*e+1]].push(e)}
+  return{R,C,NH,NE,NV,eV,eC,cE,vE};
+}
+function Solver(g,clues){
+  const st=new Int8Array(g.NE).fill(-1),trail=[],q=[];let on=0;
+  const other=(e,v)=>g.eV[2*e]===v?g.eV[2*e+1]:g.eV[2*e];
+  function set(e,v){if(st[e]===v)return true;if(st[e]!==-1)return false;st[e]=v;if(v===1)on++;trail.push(e);q.push(e);return true}
+  function undo(t){while(trail.length>t){const e=trail.pop();if(st[e]===1)on--;st[e]=-1}q.length=0}
+  function cell(c){const k=clues[c];if(k<0)return true;let n1=0,nu=0;const es=g.cE[c];
+    for(const e of es){if(st[e]===1)n1++;else if(st[e]<0)nu++}
+    if(n1>k||n1+nu<k)return false;
+    if(nu){if(n1===k){for(const e of es)if(st[e]<0)set(e,0)}else if(n1+nu===k){for(const e of es)if(st[e]<0)set(e,1)}}
+    return true}
+  function vert(v){let n1=0,nu=0,u=-1;for(const e of g.vE[v]){if(st[e]===1)n1++;else if(st[e]<0){nu++;u=e}}
+    if(n1>2||(n1===1&&nu===0))return false;
+    if(nu){if(n1===2){for(const e of g.vE[v])if(st[e]<0)set(e,0)}else if(nu===1)set(u,n1)}
+    return true}
+  function nextOn(v,pe){for(const e of g.vE[v])if(e!==pe&&st[e]===1)return e;return -1}
+  function loop(e){const a=g.eV[2*e];let v=g.eV[2*e+1],pe=e,len=1;
+    for(;;){const ne=nextOn(v,pe);if(ne<0)break;v=other(ne,v);pe=ne;len++;if(len>on)return false;
+      if(v===a){if(len!==on)return false;for(let x=0;x<g.NE;x++)if(st[x]<0)set(x,0);return true}}
+    const B=v;v=a;pe=e;
+    for(;;){const ne=nextOn(v,pe);if(ne<0)break;v=other(ne,v);pe=ne;len++;if(len>on)return false}
+    if(len<on)for(const x of g.vE[v])if(st[x]<0&&other(x,v)===B)set(x,0);
+    return true}
+  function prop(){while(q.length){const e=q.pop();
+      for(const c of g.eC[e])if(!cell(c)){q.length=0;return false}
+      if(!vert(g.eV[2*e])||!vert(g.eV[2*e+1])||(st[e]===1&&!loop(e))){q.length=0;return false}}
+    return true}
+  function init(){for(let c=0;c<clues.length;c++)if(!cell(c))return false;return prop()}
+  function deduce(level){
+    if(level>0){let ch=true;while(ch){ch=false;
+      for(let e=0;e<g.NE;e++){if(st[e]>=0)continue;const t=trail.length;
+        const a=set(e,1)&&prop();undo(t);
+        if(!a){if(!(set(e,0)&&prop()))return -1;ch=true;continue}
+        const b=set(e,0)&&prop();undo(t);
+        if(!b){if(!(set(e,1)&&prop()))return -1;ch=true}}}}
+    for(let e=0;e<g.NE;e++)if(st[e]<0)return 0;
+    return on>0?1:-1}
+  function pick(){for(let v=0;v<g.NV;v++){let n1=0,u=-1;for(const e of g.vE[v]){if(st[e]===1)n1++;else if(st[e]<0)u=e}if(n1===1&&u>=0)return u}
+    for(let e=0;e<g.NE;e++)if(st[e]<0)return e;return -1}
+  function count(limit,max){let n=0,nodes=0,ab=false;
+    (function rec(){if(n>=limit||ab)return;if(++nodes>max){ab=true;return}
+      const e=pick();if(e<0){if(on>0)n++;return}
+      const t=trail.length;
+      if(set(e,1)&&prop())rec();undo(t);if(n>=limit||ab)return;
+      if(set(e,0)&&prop())rec();undo(t)})();
+    return{n,ab}}
+  return{init,deduce,count,st}
+}
+function makeLoop(R,C,rng){
+  const N=R*C,ins=new Uint8Array(N),at=(r,c)=>(r<0||r>=R||c<0||c>=C)?0:ins[r*C+c],D=[[1,0],[-1,0],[0,1],[0,-1]];
+  const target=Math.round(N*(.5+rng()*.12));
+  ins[Math.floor(rng()*N)]=1;let cnt=1;
+  const pinch=(r,c)=>{for(const[vr,vc]of[[r,c],[r,c+1],[r+1,c],[r+1,c+1]]){const a=at(vr-1,vc-1),b=at(vr-1,vc),d=at(vr,vc-1),e=at(vr,vc);if(a===e&&b===d&&a!==b)return true}return false};
+  const outOk=()=>{const seen=new Uint8Array(N),stk=[];let tot=0,k=0;
+    for(let i=0;i<N;i++)if(!ins[i]){tot++;const r=i/C|0,c=i%C;if(r===0||c===0||r===R-1||c===C-1){seen[i]=1;stk.push(i);k++}}
+    while(stk.length){const i=stk.pop(),r=i/C|0,c=i%C;for(const[dr,dc]of D){const rr=r+dr,cc=c+dc;if(rr<0||rr>=R||cc<0||cc>=C)continue;const j=rr*C+cc;if(!ins[j]&&!seen[j]){seen[j]=1;k++;stk.push(j)}}}
+    return k===tot};
+  while(cnt<target){const cand=[];
+    for(let i=0;i<N;i++){if(ins[i])continue;const r=i/C|0,c=i%C,n=at(r-1,c)+at(r+1,c)+at(r,c-1)+at(r,c+1);if(n)cand.push([n+rng()*2.2,i])}
+    cand.sort((x,y)=>x[0]-y[0]);let added=false;
+    for(const[,i]of cand){ins[i]=1;if(!pinch(i/C|0,i%C)&&outOk()){added=true;cnt++;break}ins[i]=0}
+    if(!added)break}
+  return{ins,cnt};
+}
+function generate(R,C,diff,seed){
+  const rng=rngOf(seed),g=geom(R,C),N=R*C;
+  let L=makeLoop(R,C,rng);for(let t=0;t<20&&L.cnt<N*.35;t++)L=makeLoop(R,C,rng);
+  const at=(r,c)=>(r<0||r>=R||c<0||c>=C)?0:L.ins[r*C+c],clues=new Int8Array(N);
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const v=at(r,c);clues[r*C+c]=(at(r-1,c)!==v)+(at(r+1,c)!==v)+(at(r,c-1)!==v)+(at(r,c+1)!==v)}
+  const order=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  const ok=()=>{const s=Solver(g,clues);if(!s.init())return false;const d=s.deduce(diff===0?0:1);
+    if(d===1)return true;if(d<0||diff<2)return false;const r=s.count(2,3000);return !r.ab&&r.n===1};
+  for(const i of order){const k=clues[i];clues[i]=-1;if(!ok())clues[i]=k}
+  return{R,C,diff,seed,clues:Array.from(clues)};
+}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),svg=$('#board'),NS='http://www.w3.org/2000/svg';
+const DN=['쉬움','보통','어려움'],SIZES=[5,6,7,8,10];
+const CH=[[5,0],[6,0],[5,1],[6,1],[7,1],[8,1],[6,2],[7,2],[8,2],[10,2]];
+const stageOf=l=>{const[R,d]=CH[Math.floor((l-1)/10)];return{R,C:R,d,seed:l*7919+101}};
+const KEY='fence-progress-v1';
+let prog={best:{},free:{R:7,d:1}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.best)prog=Object.assign(prog,s)}catch(e){}
+const saveProg=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+const unlocked=()=>{let m=1;while(m<100&&prog.best[m]!=null)m++;return m};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+let worker=null,token=0;
+try{const src=$('#gen').textContent+'\nonmessage=e=>{const d=e.data;postMessage({id:d.id,p:generate(d.R,d.C,d.d,d.seed)})}';
+  worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){worker=null}
+const gen=(R,C,d,seed,id)=>new Promise(res=>{
+  if(!worker){setTimeout(()=>res(generate(R,C,d,seed)),40);return}
+  const h=e=>{if(e.data.id===id){worker.removeEventListener('message',h);res(e.data.p)}};
+  worker.addEventListener('message',h);
+  worker.onerror=()=>{worker.removeEventListener('message',h);worker=null;res(generate(R,C,d,seed))};
+  worker.postMessage({id,R,C,d,seed})});
+
+let mode='stage',level=1,puz=null,g=null,edges=null,hist=[],won=false,elapsed=0,t0=0,tick=null;
+let cfEls=[],clEls=[],eEls=[],poEls=[];
+
+async function load(m,opt,saved){
+  const id=++token;mode=m;won=false;$('#win').classList.remove('show');
+  let R,C,d,seed;
+  if(m==='stage'){level=opt;({R,C,d,seed}=stageOf(level))}
+  else{R=C=opt.R;d=opt.d;seed=opt.seed??Math.floor(Math.random()*2e9)}
+  setSub(R,d);
+  const bt=setTimeout(()=>$('#busy').classList.add('show'),120);
+  const p=saved?.puz||await gen(R,C,d,seed,id);
+  clearTimeout(bt);if(id!==token)return;
+  $('#busy').classList.remove('show');
+  setup(p,saved);
+}
+function setSub(R,d){$('#sub').textContent=(mode==='stage'?'스테이지 '+level:'자유 플레이')+' · '+R+'×'+R+' '+DN[d]}
+function setup(p,saved){
+  puz=p;g=geom(p.R,p.C);edges=new Int8Array(g.NE);hist=[];
+  if(saved?.edges)saved.edges.forEach((v,i)=>edges[i]=v);
+  elapsed=saved?.elapsed||0;build();update();startClock();syncBar();
+}
+function startClock(){clearInterval(tick);t0=Date.now()-elapsed*1000;showTime();tick=setInterval(showTime,500)}
+function showTime(){if(!won)elapsed=Math.floor((Date.now()-t0)/1000);$('#time').textContent=fmt(elapsed)}
+function build(){
+  const{R,C,NH}=g,cl=puz.clues;
+  let h=`<rect class="plot" x="-.32" y="-.32" width="${C+.64}" height="${R+.64}" rx=".22"/>`;
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)h+=`<rect class="cf" x="${c}" y="${r}" width="1.01" height="1.01"/>`;
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)h+=`<text class="cl" x="${c+.5}" y="${r+.53}">${cl[r*C+c]>=0?cl[r*C+c]:''}</text>`;
+  for(let e=0;e<g.NE;e++){
+    const[r1,c1,r2,c2]=e<NH?[Math.floor(e/C),e%C,Math.floor(e/C),e%C+1]:[Math.floor((e-NH)/(C+1)),(e-NH)%(C+1),Math.floor((e-NH)/(C+1))+1,(e-NH)%(C+1)];
+    const mx=(c1+c2)/2,my=(r1+r2)/2;
+    h+=`<g class="e"><line class="r1" x1="${c1}" y1="${r1}" x2="${c2}" y2="${r2}"/><line class="r2" x1="${c1}" y1="${r1-.02}" x2="${c2}" y2="${r2-.02}"/><path class="xm" d="M${mx-.09} ${my-.09}l.18 .18m0 -.18l-.18 .18"/></g>`}
+  for(let r=0;r<=R;r++)for(let c=0;c<=C;c++)h+=`<rect class="po" x="${c-.08}" y="${r-.08}" width=".16" height=".16" rx=".04"/>`;
+  svg.setAttribute('viewBox',`-.45 -.45 ${C+.9} ${R+.9}`);
+  svg.innerHTML=h;
+  cfEls=[...svg.querySelectorAll('.cf')];clEls=[...svg.querySelectorAll('.cl')];eEls=[...svg.querySelectorAll('.e')];poEls=[...svg.querySelectorAll('.po')];
+}
+function update(){
+  const cl=puz.clues;let allOk=true,on=0;
+  for(let e=0;e<g.NE;e++){eEls[e].setAttribute('class','e'+(edges[e]===1?' on':edges[e]===2?' x':''));if(edges[e]===1)on++}
+  cl.forEach((k,c)=>{if(k<0)return;const n=g.cE[c].reduce((a,e)=>a+(edges[e]===1),0);
+    clEls[c].setAttribute('class','cl'+(n===k&&k>0?' ok':n>k?' bad':''));if(n!==k)allOk=false});
+  let degOk=true;
+  for(let v=0;v<g.NV;v++){const n=g.vE[v].reduce((a,e)=>a+(edges[e]===1),0);poEls[v].setAttribute('class','po'+(n>2?' bad':''));if(n!==0&&n!==2)degOk=false}
+  if(!won&&allOk&&degOk&&on>0&&loopLen()===on)win();
+}
+function loopLen(){
+  let s=-1;for(let e=0;e<g.NE;e++)if(edges[e]===1){s=e;break}
+  const a=g.eV[2*s];let v=g.eV[2*s+1],pe=s,len=1;
+  while(v!==a){let ne=-1;for(const e of g.vE[v])if(e!==pe&&edges[e]===1){ne=e;break}
+    if(ne<0)return -1;v=g.eV[2*ne]===v?g.eV[2*ne+1]:g.eV[2*ne];pe=ne;len++}
+  return len}
+function win(){
+  won=true;clearInterval(tick);showTime();
+  const{R,C,NH}=g;
+  for(let r=0;r<R;r++){let inside=false;for(let c=0;c<C;c++){if(edges[NH+r*(C+1)+c]===1)inside=!inside;
+    if(inside){cfEls[r*C+c].style.transitionDelay=((r+c)*35)+'ms';cfEls[r*C+c].classList.add('in')}}}
+  let txt='걸린 시간 '+fmt(elapsed);
+  if(mode==='stage'){const b=prog.best[level];if(b==null||elapsed<b)prog.best[level]=elapsed;saveProg();
+    txt+=b!=null?' · 최고 기록 '+fmt(Math.min(b,elapsed)):' · 첫 클리어';
+    if(level===100)txt+=' · 모든 스테이지를 마쳤습니다'}
+  $('#winTxt').textContent=txt;
+  $('#winNext').textContent=mode==='stage'?'다음 단계':'새 퍼즐';
+  $('#winNext').disabled=mode==='stage'&&level>=100;
+  syncBar();
+  setTimeout(()=>{if(won)$('#win').classList.add('show')},R*C*12+500);
+}
+function syncBar(){
+  const b=$('#bNext');
+  if(mode==='free'){b.textContent='새 퍼즐';b.disabled=false}
+  else{b.textContent='다음 단계';b.disabled=level>=100||level+1>unlocked()}
+  $('#bUndo').disabled=won||!hist.length;$('#bReset').disabled=won;
+}
+const next=()=>{if(mode==='free')load('free',prog.free);else if(level<100)load('stage',level+1)};
+
+const toG=ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+function nearEdge(x,y){const{R,C,NH}=g;let best=-1,bd=.42;
+  const hr=Math.round(y),hc=Math.floor(x);if(hr>=0&&hr<=R&&hc>=0&&hc<C&&Math.abs(y-hr)<bd){bd=Math.abs(y-hr);best=hr*C+hc}
+  const vc=Math.round(x),vr=Math.floor(y);if(vc>=0&&vc<=C&&vr>=0&&vr<R&&Math.abs(x-vc)<bd){best=NH+vr*(C+1)+vc}
+  return best}
+const between=(r1,c1,r2,c2)=>r1===r2?r1*g.C+Math.min(c1,c2):g.NH+Math.min(r1,r2)*(g.C+1)+c1;
+function change(e,v,b){if(edges[e]===v)return;b.push([e,edges[e],v]);edges[e]=v}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let ptr=null;
+svg.addEventListener('pointerdown',ev=>{if(won||!g)return;svg.setPointerCapture(ev.pointerId);const p=toG(ev);
+  ptr={x:p.x,y:p.y,drag:false,vr:clamp(Math.round(p.y),0,g.R),vc:clamp(Math.round(p.x),0,g.C),mode:-1,b:[]}});
+svg.addEventListener('pointermove',ev=>{if(!ptr)return;const p=toG(ev);
+  if(!ptr.drag){if(Math.hypot(p.x-ptr.x,p.y-ptr.y)<.3)return;ptr.drag=true}
+  const nr=Math.round(p.y),nc=Math.round(p.x);
+  if(nr<0||nr>g.R||nc<0||nc>g.C||Math.hypot(p.x-nc,p.y-nr)>.38)return;
+  while(ptr.vr!==nr||ptr.vc!==nc){let r2=ptr.vr,c2=ptr.vc;
+    if(r2===nr)c2+=Math.sign(nc-c2);else if(c2===nc)r2+=Math.sign(nr-r2);else break;
+    const e=between(ptr.vr,ptr.vc,r2,c2);if(ptr.mode<0)ptr.mode=edges[e]===1?0:1;
+    change(e,ptr.mode,ptr.b);ptr.vr=r2;ptr.vc=c2}
+  update()});
+const end=tap=>{if(!ptr)return;
+  if(tap&&!ptr.drag){const e=nearEdge(ptr.x,ptr.y);if(e>=0)change(e,(edges[e]+1)%3,ptr.b)}
+  if(ptr.b.length)hist.push(ptr.b);ptr=null;update();syncBar()};
+svg.addEventListener('pointerup',()=>end(true));
+svg.addEventListener('pointercancel',()=>end(false));
+
+$('#bUndo').onclick=()=>{const b=hist.pop();if(!b)return;for(let i=b.length-1;i>=0;i--)edges[b[i][0]]=b[i][1];update();syncBar()};
+$('#bReset').onclick=()=>{const b=[];for(let e=0;e<g.NE;e++)change(e,0,b);if(b.length)hist.push(b);update();syncBar()};
+$('#bNext').onclick=next;$('#winNext').onclick=next;
+$('#winMenu').onclick=()=>openMenu('stage');$('#bMenu').onclick=()=>openMenu(mode==='free'?'free':'stage');
+$('#sClose').onclick=()=>$('#sheet').classList.remove('open');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>openMenu(b.dataset.t));
+
+function openMenu(t){
+  $('#sheet').classList.add('open');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  const body=$('#sbody');
+  if(t==='stage'){const u=unlocked();
+    body.innerHTML=CH.map(([R,d],i)=>`<div class="ch">${i*10+1}–${i*10+10}<span>${R}×${R} ${DN[d]}</span></div><div class="lv">`+
+      Array.from({length:10},(_,k)=>{const l=i*10+k+1,b=prog.best[l];
+        return `<button data-l="${l}" class="${b!=null?'done':''}${mode==='stage'&&l===level?' cur':''}"${l>u?' disabled':''}>${l}${b!=null?`<small>${fmt(b)}</small>`:''}</button>`}).join('')+'</div>').join('')+
+      `<p class="note">기록은 이 브라우저에만 저장됩니다. 스테이지를 깨면 다음 스테이지가 열립니다.</p>`;
+    body.querySelectorAll('.lv button').forEach(b=>b.onclick=()=>{$('#sheet').classList.remove('open');load('stage',+b.dataset.l)})}
+  else if(t==='free'){
+    body.innerHTML=`<div class="opt">판 크기</div><div class="chips" id="cS">${SIZES.map(s=>`<button data-v="${s}" aria-pressed="${prog.free.R===s}">${s}×${s}</button>`).join('')}</div>
+      <div class="opt">난이도</div><div class="chips" id="cD">${DN.map((n,i)=>`<button data-v="${i}" aria-pressed="${prog.free.d===i}">${n}</button>`).join('')}</div>
+      <button class="go" id="go">새 퍼즐 시작</button>
+      <p class="note">자유 플레이는 누를 때마다 새로운 퍼즐이 만들어집니다. 모든 퍼즐은 답이 하나뿐입니다. 큰 판의 어려움 퍼즐은 만드는 데 몇 초 걸릴 수 있습니다.</p>`;
+    const pick=(id,k)=>body.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{prog.free[k]=+b.dataset.v;saveProg();
+      body.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    pick('#cS','R');pick('#cD','d');
+    $('#go').onclick=()=>{$('#sheet').classList.remove('open');load('free',prog.free)}}
+  else body.innerHTML=`<div class="how"><div class="ch">규칙</div>
+    <p>점과 점 사이에 울타리를 쳐서 <b>끊기지 않는 고리 하나</b>를 만듭니다. 울타리는 갈라지거나 서로 교차하면 안 됩니다.</p>
+    <p>칸 안의 숫자는 그 칸의 네 변 가운데 <b>울타리가 지나는 변의 개수</b>입니다. 숫자가 없는 칸은 몇 개든 상관없습니다.</p>
+    <p>모든 숫자를 맞춘 고리가 닫히면 울타리 안에 풀이 자라며 완성됩니다.</p>
+    <div class="ch">조작</div>
+    <p>변을 <b>한 번 누르면</b> 울타리, <b>두 번 누르면</b> ✕ 표시(울타리가 없는 자리), <b>세 번 누르면</b> 지워집니다.</p>
+    <p>점에서 점으로 <b>손가락을 끌면</b> 여러 칸을 한 번에 칠 수 있습니다. 이미 울타리가 있는 변에서 끌기 시작하면 지우면서 지나갑니다.</p>
+    <p>숫자를 다 채운 칸은 흐려지고, 너무 많이 둘러싼 칸과 세 갈래 이상으로 갈라진 말뚝은 빨갛게 표시됩니다.</p>
+    <div class="ch">난이도</div>
+    <p><b>쉬움</b>은 숫자를 하나씩 보며 풀 수 있고, <b>보통</b>은 "여기에 치면 모순이 생긴다"는 한 단계 추론이 필요합니다. <b>어려움</b>은 답이 하나라는 것만 보장되어 더 깊이 생각해야 합니다.</p></div>`;
+}
+
+window.claude?.hot?.snapshot?.(()=>({mode,level,free:prog.free,puz,edges:edges?Array.from(edges):null,elapsed}));
+function start(data){
+  if(data&&data.puz){mode=data.mode;level=data.level||1;load(data.mode,data.mode==='stage'?level:{R:data.puz.R,d:data.puz.diff},data)}
+  else load('stage',unlocked());
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
