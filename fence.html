@@ -57,6 +57,21 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .hc .ic svg.i{width:19px;height:19px}
 .hc small{display:block;font-size:12px;color:var(--sub);margin-top:10px}
 .hc b{font-size:15px;font-weight:700}
+.hc.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px;justify-content:flex-start}
+.hc.wide small{margin-top:0}.hc.wide .chev{margin-left:auto;color:var(--sub)}
+.calH{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.calH b{font-size:17px;font-weight:700}
+.calH .icb{background:var(--cell);box-shadow:none}.calH .icb:disabled{opacity:.3}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .wd{font-size:11px;color:var(--sub);font-weight:600;padding:2px 0 4px}
+.cal button{aspect-ratio:1;border-radius:12px;font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cal button i{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:var(--line);border-radius:8px;min-width:16px;height:15px;line-height:15px;padding:0 4px}
+.cal button.has{background:var(--tint);color:var(--lineD)}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--line)}
+.cal button.sel{background:var(--line);color:#fff}.cal button.sel i{background:#fff;color:var(--lineD)}
+.cal button.fut{color:var(--faint)}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px}.li+.li{border-top:1px solid var(--cell)}
+.li b{font-size:15px;font-weight:700;display:block}.li small{font-size:12px;color:var(--sub)}
+.li .tm{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
 .hc .tag{font-size:11px;font-weight:700;color:var(--lineD)}
 
 /* game */
@@ -185,6 +200,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .dots i.on{width:20px;background:var(--line)}
 .ask{position:fixed;inset:0;z-index:7;display:none;place-items:end center;padding:20px 16px calc(20px + env(safe-area-inset-bottom));background:rgba(60,40,30,.22)}
 .ask.show{display:grid}
+.never{margin-top:12px;font-size:13px;font-weight:600;color:var(--sub);min-height:32px;padding:0 8px}
 .ask .card{width:min(360px,100%)}
 .ask .ic{width:52px;height:52px;margin:0 auto 12px;border-radius:18px;background:var(--tint);color:var(--lineD);display:grid;place-items:center}
 .tb.on{background:var(--tint);color:var(--lineD);opacity:1}
@@ -215,6 +231,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
       <button class="hc" id="hFree"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 12c0-3 2-5 4.5-5S12 9 12 12s1 5 3.5 5S20 15 20 12s-2-5-4.5-5S12 9 12 12s-1 5-3.5 5S4 15 4 12z"/></svg></span><span><small>자유 플레이</small><b>무한 퍼즐</b></span></button>
       <button class="hc" id="hStage"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></span><span><small>스테이지</small><b>100단계</b></span></button>
       <button class="hc" id="hHow"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></span><span><small>하는 방법</small><b>튜토리얼</b></span></button>
+      <button class="hc wide" id="hLog"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg></span><span><small>클리어 기록</small><b id="hLogV">달력으로 보기</b></span><svg class="i chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
   </div>
 </section>
@@ -270,7 +287,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </section>
 
 <div class="ask" id="ask"><div class="card"><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></div><h2>처음 오셨나요?</h2><p>1분이면 끝나는 튜토리얼로
-규칙을 익혀 보시겠어요?</p><div class="btns"><button class="pri" id="askYes">튜토리얼 보기</button><button id="askNo">건너뛰기</button></div></div></div>
+규칙을 익혀 보시겠어요?</p><div class="btns"><button class="pri" id="askYes">튜토리얼 보기</button><button id="askNo">건너뛰기</button></div><button class="never" id="askNever">다시 묻지 않기</button></div></div>
 
 <script id="gen">
 function rngOf(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -370,7 +387,7 @@ const SKINS={peach:['피치','#FFE9DC','#FF7A45'],mint:['민트','#DDF3EA','#12A
 const stageOf=l=>{const[R,d]=CH[Math.floor((l-1)/10)];return{R,C:R,d,seed:l*7919+101}};
 const KEY='fence-progress-v1',SAVE='fence-save-v1';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const prog=Object.assign({best:{},free:{R:7,d:1},daily:{},days:[],tut:false},store.get(KEY)||{});
+const prog=Object.assign({best:{},free:{R:7,d:1},daily:{},days:[],log:[],tut:false},store.get(KEY)||{});
 prog.set=Object.assign({sound:true,vib:true,skin:'peach'},prog.set||{});
 for(const k in prog.best)if(typeof prog.best[k]==='number')prog.best[k]={t:prog.best[k],h:0};
 const saveProg=()=>store.set(KEY,prog);
@@ -513,6 +530,7 @@ function win(){
   const used=HINTS-hintsLeft,{R,C}=B.g;
   B.celebrate();setTimeout(()=>{sfx('win');buzz([20,40,30]);confetti()},reduced?0:650);
   const tk=dkey();if(!prog.days.includes(tk)){prog.days.push(tk);if(prog.days.length>400)prog.days.shift()}
+  prog.log.push({day:tk,at:Date.now(),m:mode,l:mode==='stage'?level:0,R,df:puz.diff,t:elapsed,h:used});if(prog.log.length>3000)prog.log.shift();
   let txt='';const better=(b)=>!b||elapsed<b.t||(elapsed===b.t&&used<b.h);
   if(mode==='stage'){const b=prog.best[level];if(better(b))prog.best[level]={t:elapsed,h:used};
     txt=b?'최고 기록 '+fmt(prog.best[level].t)+' · 힌트 '+prog.best[level].h+'번':'스테이지 '+level+' 첫 클리어';if(level===100)txt+='\n모든 스테이지를 마쳤습니다'}
@@ -581,6 +599,7 @@ function renderHome(){
   if(sv&&sv.puz){$('#hContK').textContent='이어하기';
     $('#hContV').textContent=(sv.mode==='stage'?'스테이지 '+sv.level:sv.mode==='daily'?'오늘의 퍼즐':'자유 플레이 '+sv.puz.R+'×'+sv.puz.R)+' · '+fmt(sv.elapsed||0)}
   else{$('#hContK').textContent=n?'다음 스테이지':'시작하기';$('#hContV').textContent='스테이지 '+unlocked()}
+  const mn=new Date();$('#hLogV').textContent='이번 달 '+monthLog(mn.getFullYear(),mn.getMonth()).length+'개 클리어';
   const dd=prog.daily[dkey()];$('#hDailyTag').textContent=dd?'완료 '+fmt(dd.t):'';
 }
 function resumeSaved(sv){mode=sv.mode;level=sv.level||1;day=sv.day||dkey();
@@ -597,7 +616,7 @@ $('#hSet').onclick=()=>{sfx('tap');openMenu('set')};
 function openMenu(t){
   if($('#game').classList.contains('on'))pause(false);$('#sheet').classList.add('open');
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  $('.seg').style.display=t==='set'?'none':'';$('#sTitle').textContent=t==='set'?'설정':'메뉴';
+  $('.seg').style.display=t==='set'||t==='log'?'none':'';$('#sTitle').textContent=t==='set'?'설정':t==='log'?'클리어 기록':'메뉴';
   const body=$('#sbody'),close=()=>$('#sheet').classList.remove('open');
   if(t==='stage'){const u=unlocked();
     body.innerHTML=CH.map(([R,d],i)=>`<div class="grp"><div class="gh">${i*10+1}–${i*10+10}<span>${R}×${R} · ${DN[d]}</span></div><div class="lv">`+
@@ -614,6 +633,7 @@ function openMenu(t){
     const pick=(id,k)=>body.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{prog.free[k]=+b.dataset.v;saveProg();sfx('tap');
       body.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
     pick('#cS','R');pick('#cD','d');$('#go').onclick=()=>{close();load('free',prog.free)}}
+  else if(t==='log')renderLog();
   else{
     body.innerHTML=`<div class="grp">
       <div class="row"><span><b>효과음</b><small>울타리, 완성, 힌트 소리</small></span><button class="sw" role="switch" id="swS" aria-checked="${prog.set.sound}" aria-label="효과음"></button></div>
@@ -631,7 +651,7 @@ function openMenu(t){
         if(!d||!d.p||typeof d.p.best!=='object'){$('#bkLoad').textContent='코드가 올바르지 않습니다';return}
         if(!confirm('지금 기록을 지우고 백업 코드의 기록으로 바꿀까요?'))return;
         for(const k of Object.keys(prog))delete prog[k];
-        Object.assign(prog,{best:{},free:{R:7,d:1},daily:{},days:[],tut:true},d.p);prog.set=Object.assign({sound:true,vib:true,skin:'peach'},d.p.set||{});
+        Object.assign(prog,{best:{},free:{R:7,d:1},daily:{},days:[],log:[],tut:true},d.p);prog.set=Object.assign({sound:true,vib:true,skin:'peach'},d.p.set||{});
         if(!SKINS[prog.set.skin])prog.set.skin='peach';for(const k in prog.best)if(typeof prog.best[k]==='number')prog.best[k]={t:prog.best[k],h:0};saveProg();if(d.s&&d.s.puz)store.set(SAVE,d.s);else store.del(SAVE);applySkin();
         openMenu('set');$('#bkBox').innerHTML='<p class="note">기록을 불러왔습니다 · 스테이지 '+Object.keys(prog.best).length+'개 완료</p>'}};
     const sw=(id,k)=>$(id).onclick=e=>{prog.set[k]=!prog.set[k];e.currentTarget.setAttribute('aria-checked',prog.set[k]);saveProg();if(k==='sound')sfx('tap');if(k==='vib')buzz(20)};
@@ -640,6 +660,32 @@ function openMenu(t){
       body.querySelectorAll('.skin').forEach(x=>x.setAttribute('aria-pressed',x===b))});
     $('#reTut').onclick=()=>{close();openTut()}}
 }
+
+/* ---------- clear log ---------- */
+let calY=0,calM=0,calSel='';
+const durTxt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'시간 '+m+'분':m?m+'분':s+'초'};
+const logName=e=>e.m==='stage'?'스테이지 '+e.l:e.m==='daily'?'오늘의 퍼즐':'자유 플레이';
+function monthLog(y,m){const p=y+'-'+String(m+1).padStart(2,'0')+'-';return prog.log.filter(e=>e.day.startsWith(p))}
+function renderLog(){
+  if(!calSel){const d=new Date();calY=d.getFullYear();calM=d.getMonth();calSel=dkey(d)}
+  const body=$('#sbody'),today=dkey(),now=new Date(),ml=monthLog(calY,calM),by={};
+  for(const e of ml)(by[e.day]=by[e.day]||[]).push(e);
+  const first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate(),isNow=calY===now.getFullYear()&&calM===now.getMonth();
+  let h='<div class="grp"><div class="calH"><button class="icb" id="cPrev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>'+calY+'년 '+(calM+1)+'월</b><button class="icb" id="cNext" aria-label="다음 달"'+(isNow?' disabled':'')+'><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+  h+='<div class="stats" style="margin:4px 0 14px;text-align:center"><div class="stat"><b>'+ml.length+'</b><span>클리어</span></div><div class="stat"><b>'+Object.keys(by).length+'</b><span>플레이한 날</span></div><div class="stat"><b style="font-size:16px;line-height:25px">'+durTxt(ml.reduce((a,e)=>a+e.t,0))+'</b><span>총 시간</span></div></div>';
+  h+='<div class="cal">'+['일','월','화','수','목','금','토'].map(w=>'<div class="wd">'+w+'</div>').join('')+'<div></div>'.repeat(first);
+  for(let d=1;d<=days;d++){const k=calY+'-'+String(calM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),n=(by[k]||[]).length;
+    h+='<button data-k="'+k+'" class="'+(n?'has ':'')+(k===today?'today ':'')+(k===calSel?'sel ':'')+(k>today?'fut':'')+'">'+d+(n?'<i>'+n+'</i>':'')+'</button>'}
+  h+='</div></div>';
+  const sel=(by[calSel]||[]).slice().sort((a,b)=>b.at-a.at),[,sm,sd]=calSel.split('-');
+  h+='<div class="grp"><div class="gh">'+(+sm)+'월 '+(+sd)+'일<span>'+(sel.length?sel.length+'개 클리어':'')+'</span></div>';
+  if(sel.length)h+=sel.map(e=>{const t=new Date(e.at);return '<div class="li"><span><b>'+logName(e)+'</b><small>'+e.R+'×'+e.R+' · '+DN[e.df]+' · 힌트 '+e.h+'번 · '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'</small></span><span class="tm">'+fmt(e.t)+'</span></div>'}).join('');
+  else h+='<p class="note" style="margin:0 2px 4px">'+(prog.log.length?'이 날은 깬 퍼즐이 없습니다':'퍼즐을 깨면 여기에 날짜별로 기록됩니다')+'</p>';
+  body.innerHTML=h+'</div>';
+  const mv=k=>{calM+=k;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}sfx('tap');renderLog()};
+  $('#cPrev').onclick=()=>mv(-1);$('#cNext').onclick=()=>mv(1);
+  body.querySelectorAll('.cal button').forEach(b=>b.onclick=()=>{calSel=b.dataset.k;sfx('tap');renderLog()})}
+$('#hLog').onclick=()=>{sfx('tap');calSel='';openMenu('log')};
 
 /* ---------- tutorial ---------- */
 let tIdx=0;
@@ -670,16 +716,17 @@ function openTut(){
 function syncDots(){[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===tIdx));$('#tNext').textContent=tIdx===3?'시작하기':'다음'}
 $('#slides').addEventListener('scroll',()=>{const s=$('#slides'),i=Math.round(s.scrollLeft/s.clientWidth);if(i!==tIdx){tIdx=i;syncDots()}},{passive:true});
 function closeTut(){$('#tut').classList.remove('open');if(!prog.tut){prog.tut=true;saveProg()}}
-$('#tNext').onclick=()=>{sfx('tap');if(tIdx>=3){closeTut();return}const s=$('#slides');tIdx++;syncDots();s.scrollTo({left:tIdx*s.clientWidth,behavior:reduced?'auto':'smooth'})};
+$('#tNext').onclick=()=>{sfx('tap');if(tIdx>=3){prog.noAsk=true;closeTut();saveProg();return}const s=$('#slides');tIdx++;syncDots();s.scrollTo({left:tIdx*s.clientWidth,behavior:reduced?'auto':'smooth'})};
 $('#tSkip').onclick=closeTut;
 
 window.claude?.hot?.snapshot?.(()=>puz&&B&&$('#game').classList.contains('on')?state():{});
 function start(data){
   if(data&&data.puz)resumeSaved(data);else screen('home');
-  if(!prog.tut&&$('#home').classList.contains('on'))setTimeout(()=>$('#ask').classList.add('show'),400);
+  if(!prog.noAsk&&$('#home').classList.contains('on'))setTimeout(()=>$('#ask').classList.add('show'),400);
 }
 $('#askYes').onclick=()=>{sfx('tap');$('#ask').classList.remove('show');openTut()};
-$('#askNo').onclick=()=>{sfx('tap');$('#ask').classList.remove('show');closeTut()};
+$('#askNo').onclick=()=>{sfx('tap');$('#ask').classList.remove('show')};
+$('#askNever').onclick=()=>{sfx('tap');$('#ask').classList.remove('show');prog.noAsk=true;saveProg()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
