@@ -41,7 +41,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .logo svg{animation:pop .6s .1s ease-out backwards}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}}
 .lgC{fill:var(--tint)}.lgP{fill:var(--line)}
-.prog{background:var(--card);border-radius:22px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 24px var(--sh)}
+.prog{background:var(--card);border-radius:22px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 24px var(--sh);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.prog:active{transform:scale(.98)}
 .prog svg{width:64px;height:64px;flex:none}
 .rgB{stroke:var(--tint)}.rgF{stroke:var(--line);transition:stroke-dasharray .8s}
 .prog .k{font-size:12px;color:var(--sub)}
@@ -221,7 +222,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
       </svg>
       <h1>울타리 치기</h1><p>점을 이어 고리 하나를 완성하는 퍼즐</p>
     </div>
-    <div class="prog">
+    <div class="prog" id="hProgBox" role="button" tabindex="0" aria-label="스테이지 목록 열기">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="rgB" cx="32" cy="32" r="26" fill="none" stroke-width="6"/><circle class="rgF" id="ring" cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 200" transform="rotate(-90 32 32)"/><text x="32" y="36.5" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" id="ringT">0%</text></svg>
       <div><div class="k">스테이지 진행</div><div class="v" id="hProg">0 / 100</div><div class="s" id="hStreak"></div></div>
     </div>
@@ -607,7 +608,8 @@ function resumeSaved(sv){mode=sv.mode;level=sv.level||1;day=sv.day||dkey();
 $('#hCont').onclick=()=>{sfx('tap');const sv=store.get(SAVE);if(sv&&sv.puz){resumeSaved(sv);if(sv.edges?.some(v=>v))say('저장된 퍼즐을 이어서 합니다','g')}else load('stage',unlocked())};
 $('#hDaily').onclick=()=>{sfx('tap');const sv=store.get(SAVE),k=dkey();if(sv&&sv.mode==='daily'&&sv.day===k)resumeSaved(sv);else load('daily',k)};
 $('#hFree').onclick=()=>{sfx('tap');openMenu('free')};
-$('#hStage').onclick=()=>{sfx('tap');openMenu('stage')};
+$('#hStage').onclick=$('#hProgBox').onclick=()=>{sfx('tap');openMenu('stage')};
+$('#hProgBox').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMenu('stage')}};
 $('#hHow').onclick=()=>{sfx('tap');openTut()};
 $('#gSet').onclick=()=>{sfx('tap');openMenu('set')};
 $('#hSet').onclick=()=>{sfx('tap');openMenu('set')};
