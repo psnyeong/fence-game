@@ -606,8 +606,8 @@ function confetti(){if(reduced)return;const cv=$('#fx'),st=$('#stage'),W=st.clie
     for(const p of P){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k/1800);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()}
     if(k<1800)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
 function syncHint(){const b=$('#bHint'),left=Math.max(0,Math.ceil((coolEnd-Date.now())/1000));
-  b.classList.toggle('cool',left>0||hintsLeft<=0);b.disabled=won;$('#hintN').textContent=hintsLeft;
-  $('#hintSub').textContent=hintsLeft<=0?'힌트 없음':left>0?fmt(left):'힌트';syncHintAsk()}
+  b.classList.toggle('cool',left>0&&hintsLeft>0);b.disabled=won;$('#hintN').textContent=hintsLeft;$('#hintN').style.display=hintsLeft>0?'':'none';
+  $('#hintSub').textContent=hintsLeft<=0?'정답 보기':left>0?fmt(left):'힌트';syncHintAsk()}
 function syncBar(){$('#bUndo').disabled=won||!B||!B.hist.length;$('#bReset').disabled=won;$('#bX').disabled=won;if(won&&xMode)setX(false);syncHint()}
 const next=()=>{if(mode==='free')load('free',prog.free);else if(mode==='daily')openStage(unlocked());else if(level<100)openStage(level+1)};
 
